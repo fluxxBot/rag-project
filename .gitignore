@@ -1,0 +1,33 @@
+# Virtual environment
+rag-env/
+
+# ChromaDB local database
+chroma_db/
+
+# FlashRank model cache
+flashrank_cache/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code
+.claude/
