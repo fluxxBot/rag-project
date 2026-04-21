@@ -71,7 +71,7 @@ def build_rag_chain() -> dict:
     Build and return the RAG chain with hybrid search + re-ranking.
 
     Pipeline:
-      question → vector + BM25 → 30 candidates → FlashRank re-rank → top 10 → LLM → answer
+      question → vector + BM25 → 50 candidates → FlashRank re-rank → top 20 → LLM → answer
 
     Returns a dict with:
       - "chain":     the LCEL chain — call chain.invoke("your question")
@@ -81,7 +81,7 @@ def build_rag_chain() -> dict:
     vectorstore = load_vectorstore()
 
     # ── Retriever 1: Vector similarity search (semantic meaning) ──
-    vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 15})
+    vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 25})
 
     # ── Retriever 2: BM25 keyword search (exact term matching) ──
     print("Building BM25 keyword index...")
@@ -92,7 +92,7 @@ def build_rag_chain() -> dict:
         batch = vectorstore.get(limit=batch_size, offset=offset, include=["documents", "metadatas"])
         for text, meta in zip(batch["documents"], batch["metadatas"]):
             documents.append(Document(page_content=text, metadata=meta))
-    bm25_retriever = BM25Retriever.from_documents(documents, k=15)
+    bm25_retriever = BM25Retriever.from_documents(documents, k=25)
     print(f"BM25 index built from {len(documents)} chunks.")
 
     # ── Combine: 50% vector + 50% keyword ──
@@ -129,7 +129,7 @@ Answer:""")
     def retrieve_and_rerank(question: str) -> list[Document]:
         """Retrieve candidates with hybrid search, then re-rank with FlashRank."""
         candidates = ensemble_retriever.invoke(question)
-        reranked = rerank_docs(question, candidates, top_k=10)
+        reranked = rerank_docs(question, candidates, top_k=20)
         return reranked
 
     # ── LCEL chain ──
