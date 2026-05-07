@@ -35,7 +35,7 @@ def ask(question: str, chain, retriever, rerank):
     print(f"  top {len(source_docs)} after re-ranking")
 
     # Step 3: Generate answer
-    print("Generating answer with Qwen 3...\n")
+    print("Generating answer with Claude...\n")
     answer = chain.invoke(question)
 
     # ── Answer ──

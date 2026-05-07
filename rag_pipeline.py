@@ -13,9 +13,12 @@ This module is imported by query.py.
 """
 
 import warnings
+from dotenv import load_dotenv
+load_dotenv()
 
 from langchain_community.vectorstores import Chroma
-from langchain_ollama import OllamaEmbeddings, OllamaLLM
+from langchain_ollama import OllamaEmbeddings
+from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough, RunnableParallel, RunnableLambda
@@ -81,7 +84,7 @@ def build_rag_chain() -> dict:
     vectorstore = load_vectorstore()
 
     # ── Retriever 1: Vector similarity search (semantic meaning) ──
-    vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 25})
+    vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 30})
 
     # ── Retriever 2: BM25 keyword search (exact term matching) ──
     print("Building BM25 keyword index...")
@@ -92,7 +95,7 @@ def build_rag_chain() -> dict:
         batch = vectorstore.get(limit=batch_size, offset=offset, include=["documents", "metadatas"])
         for text, meta in zip(batch["documents"], batch["metadatas"]):
             documents.append(Document(page_content=text, metadata=meta))
-    bm25_retriever = BM25Retriever.from_documents(documents, k=25)
+    bm25_retriever = BM25Retriever.from_documents(documents, k=30)
     print(f"BM25 index built from {len(documents)} chunks.")
 
     # ── Combine: 50% vector + 50% keyword ──
@@ -101,8 +104,9 @@ def build_rag_chain() -> dict:
         weights=[0.5, 0.5],
     )
 
-    # ── LLM ──
-    llm = OllamaLLM(model="qwen3:30b-a3b")
+    # ── LLM — Claude via Anthropic API ──
+    # ANTHROPIC_API_KEY must be set in environment
+    llm = ChatAnthropic(model="claude-sonnet-4-6")
 
     prompt = ChatPromptTemplate.from_template("""
 You are a senior software engineer answering questions about a codebase.

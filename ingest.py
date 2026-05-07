@@ -19,6 +19,8 @@ Run this once before querying, and re-run whenever your documents change:
 import os
 import json
 from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv()
 
 from langchain_community.document_loaders import (
     PyPDFDirectoryLoader,
